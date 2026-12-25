@@ -2,6 +2,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static int forwards_dwmapi(HMODULE proxy)
+{
+    BYTE *real = (BYTE *)LoadLibraryA("C:\\windows\\system32\\dwmapi.dll");
+    IMAGE_NT_HEADERS *nt = (void *)(real + ((IMAGE_DOS_HEADER *)real)->e_lfanew);
+    IMAGE_EXPORT_DIRECTORY *ed = (void *)(real + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress);
+    DWORD *names = (void *)(real + ed->AddressOfNames), i;
+    int ok = 1;
+
+    for (i = 0; i < ed->NumberOfNames; i++) {
+        const char *name = (char *)real + names[i];
+        if (GetProcAddress(proxy, name) == GetProcAddress((HMODULE)real, name)) continue;
+        printf("not forwarded: %s\n", name);
+        ok = 0;
+    }
+    printf("%lu dwmapi exports checked\n", ed->NumberOfNames);
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     SECURITY_ATTRIBUTES sa = { sizeof(sa), NULL, TRUE };
@@ -31,6 +49,7 @@ int main(int argc, char **argv)
     TerminateProcess(pi.hProcess, 0);
     printf("expected %08lx found %08lx\n", expected, found);
     if (found != expected || !found) { printf("FAIL\n"); return 1; }
+    if (!forwards_dwmapi(dll)) { printf("FAIL\n"); return 1; }
     printf("PASS\n");
     return 0;
 }
