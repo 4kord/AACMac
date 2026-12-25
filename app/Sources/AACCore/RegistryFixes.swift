@@ -1,6 +1,6 @@
 public enum RegistryFixes {
     // bump when the fixes change so existing installs re-apply them
-    public static let version = 4
+    public static let version = 5
 
     // the only combination that draws WebView2 under Wine
     public static let webView2Arguments = [
@@ -14,6 +14,7 @@ public enum RegistryFixes {
         let d3d9 = renderer == .metal ? "\"d3d9\"=\"native\"" : "\"d3d9\"=-"
         let webView2Dir = Components.webView2WindowsDir.replacingOccurrences(of: "\\", with: "\\\\")
         // the addon manager finds WebView2 only through EdgeUpdate and can't use the launcher's dwmapi hook
+        // the launcher doesn't start without directmanipulation, and its Direct3D 11 fails on Wine's OpenGL renderer
         // WebView2 on win7: Wine has no DirectComposition, https://bugs.winehq.org/show_bug.cgi?id=58921
         return """
         Windows Registry Editor Version 5.00
@@ -39,6 +40,10 @@ public enum RegistryFixes {
 
         [HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\DllOverrides]
         "dwmapi"="native,builtin"
+        "directmanipulation"="builtin"
+
+        [HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\Direct3D]
+        "renderer"="vulkan"
 
         [HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\addon_manager.exe\\DllOverrides]
         "dwmapi"="builtin"

@@ -15,6 +15,8 @@ final class WineEnvironmentTests: XCTestCase {
         XCTAssertNil(env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"])
         XCTAssertEqual(env["ROSETTA_X87_PATH"], "/r/runtime/x87/rosettax87")
         XCTAssertNil(env["MTL_HUD_ENABLED"])
+        XCTAssertEqual(env["GPUI_DISABLE_DIRECT_COMPOSITION"], "true")
+        XCTAssertEqual(env["VK_DRIVER_FILES"], "/r/runtime/lib/vulkan/icd.d/MoltenVK_icd.json")
     }
 
     func testOptionalKeys() {
