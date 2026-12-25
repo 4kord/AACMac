@@ -1,7 +1,7 @@
 {
-  "revision": "r4",
-  "releaseTag": "runtime-r4",
-  "asset": "ArcheAge-Runtime-r4.tar.xz",
-  "sizeBytes": 77472140,
-  "sha256": "93545cfa5f3b9ecb3656cb568d940bb0d9ee9857543bd67c9ae921be3030d4f6"
+  "revision": "r5",
+  "releaseTag": "runtime-r5",
+  "asset": "ArcheAge-Runtime-r5.tar.xz",
+  "sizeBytes": 77676096,
+  "sha256": "aa03ae0d65616f62da1c8eb8a6ccf49abccbc4d3a71030ae9aab601739554691"
 }
