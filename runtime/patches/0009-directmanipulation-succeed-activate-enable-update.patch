@@ -1,0 +1,51 @@
+diff --git a/dlls/directmanipulation/directmanipulation.c b/dlls/directmanipulation/directmanipulation.c
+index e72ffec3ddb..de82a29a556 100644
+--- a/dlls/directmanipulation/directmanipulation.c
++++ b/dlls/directmanipulation/directmanipulation.c
+@@ -111,8 +111,8 @@ static HRESULT WINAPI update_manager_UnregisterWaitHandleCallback(IDirectManipul
+ static HRESULT WINAPI update_manager_Update(IDirectManipulationUpdateManager *iface, IDirectManipulationFrameInfoProvider *provider)
+ {
+     struct directupdatemanager *This = impl_from_IDirectManipulationUpdateManager(iface);
+-    FIXME("%p, %p\n", This, provider);
+-    return E_NOTIMPL;
++    FIXME("%p, %p semi-stub\n", This, provider);
++    return S_OK;
+ }
+ 
+ struct IDirectManipulationUpdateManagerVtbl updatemanagerVtbl =
+@@ -440,8 +440,8 @@ static ULONG WINAPI viewport_Release(IDirectManipulationViewport2 *iface)
+ static HRESULT WINAPI viewport_Enable(IDirectManipulationViewport2 *iface)
+ {
+     struct directviewport *This = impl_from_IDirectManipulationViewport2(iface);
+-    FIXME("%p\n", This);
+-    return E_NOTIMPL;
++    FIXME("%p semi-stub\n", This);
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI viewport_Disable(IDirectManipulationViewport2 *iface)
+@@ -616,8 +616,11 @@ static HRESULT WINAPI viewport_AddEventHandler(IDirectManipulationViewport2 *ifa
+                     IDirectManipulationViewportEventHandler *eventHandler, DWORD *cookie)
+ {
+     struct directviewport *This = impl_from_IDirectManipulationViewport2(iface);
+-    FIXME("%p, %p, %p, %p\n", This, window, eventHandler, cookie);
+-    return E_NOTIMPL;
++    FIXME("%p, %p, %p, %p semi-stub\n", This, window, eventHandler, cookie);
++    if (!eventHandler || !cookie)
++        return E_INVALIDARG;
++    *cookie = 1;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI viewport_RemoveEventHandler(IDirectManipulationViewport2 *iface, DWORD cookie)
+@@ -773,8 +776,8 @@ static ULONG WINAPI direct_manip_Release(IDirectManipulationManager2 *iface)
+ static HRESULT WINAPI direct_manip_Activate(IDirectManipulationManager2 *iface, HWND window)
+ {
+     struct directmanipulation *This = impl_from_IDirectManipulationManager2(iface);
+-    FIXME("%p, %p\n", This, window);
+-    return E_NOTIMPL;
++    FIXME("%p, %p semi-stub\n", This, window);
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI direct_manip_Deactivate(IDirectManipulationManager2 *iface, HWND window)

@@ -7,7 +7,8 @@ tar -xJf "$tarball" -C "$tmp"; rt="$tmp/runtime"
 export WINEPREFIX="$tmp/prefix" DYLD_LIBRARY_PATH="$rt/lib/external" WINEDEBUG=-all WINEMSYNC=1
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # a hung Wine process fails the check instead of hanging the run
-limit() { perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!"' "$@"; }
+# macOS drops DYLD_LIBRARY_PATH when it starts the system perl, and Wine finds no FreeType without it
+limit() { perl -e '$ENV{DYLD_LIBRARY_PATH} = shift; alarm shift; exec @ARGV or die "$ARGV[0]: $!"' "$DYLD_LIBRARY_PATH" "$@"; }
 
 echo "==> wineboot"
 WINEDLLOVERRIDES="mscoree=;mshtml=" limit 300 "$rt/bin/wine" wineboot -i >/dev/null 2>&1 || fail "wineboot"
@@ -28,6 +29,10 @@ grep -qx -- "--child --type=renderer --embedded-browser-webview=1" "$tmp/wv2.txt
 
 echo "==> emoji fallback font"
 [[ -f "$rt/share/wine/fonts/TwemojiMozilla.ttf" ]] || fail "Twemoji Mozilla missing"
+
+echo "==> fonts and DirectManipulation for the GPUI launcher"
+x86_64-w64-mingw32-gcc -O2 -o "$tmp/gpui.exe" "$here/tests/gpui.c" -ldwrite -lole32
+(cd "$tmp" && limit 60 "$rt/bin/wine" gpui.exe 2>/dev/null) || fail "the launcher's font or DirectManipulation calls"
 
 echo "==> MTLd3D loads (native route)"
 W="$tmp/prefix/drive_c/windows"

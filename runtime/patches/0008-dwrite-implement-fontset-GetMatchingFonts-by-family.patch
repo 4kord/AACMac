@@ -1,0 +1,105 @@
+diff --git a/dlls/dwrite/font.c b/dlls/dwrite/font.c
+index f207bade10e..0bb43c3e156 100644
+--- a/dlls/dwrite/font.c
++++ b/dlls/dwrite/font.c
+@@ -7638,12 +7638,98 @@ static BOOL fontset_entry_is_matching(struct dwrite_fontset_entry *entry, DWRITE
+     return TRUE;
+ }
+ 
++struct fontset_match
++{
++    struct dwrite_fontset_entry *entry;
++    unsigned int distance;
++};
++
++static int __cdecl fontset_match_compare(const void *a, const void *b)
++{
++    const struct fontset_match *left = a, *right = b;
++
++    if (left->distance != right->distance)
++        return left->distance < right->distance ? -1 : 1;
++    return 0;
++}
++
++/* Smaller is closer; style outweighs stretch, which outweighs weight. */
++static unsigned int fontset_entry_match_distance(struct dwrite_fontset_entry *entry, DWRITE_FONT_WEIGHT weight,
++        DWRITE_FONT_STRETCH stretch, DWRITE_FONT_STYLE style)
++{
++    struct file_stream_desc stream_desc = { 0 };
++    struct dwrite_font_props props;
++
++    get_filestream_from_file(entry->file, &stream_desc.stream);
++    if (!stream_desc.stream)
++        return ~0u;
++    stream_desc.face_type = entry->face_type;
++    stream_desc.face_index = entry->face_index;
++    opentype_get_font_properties(&stream_desc, &props);
++    IDWriteFontFileStream_Release(stream_desc.stream);
++
++    if (entry->simulations & DWRITE_FONT_SIMULATIONS_BOLD)
++        props.weight = min(props.weight + 300, DWRITE_FONT_WEIGHT_ULTRA_BLACK);
++    if (entry->simulations & DWRITE_FONT_SIMULATIONS_OBLIQUE)
++        props.style = DWRITE_FONT_STYLE_OBLIQUE;
++
++    return abs((int)props.style - (int)style) * 100000
++            + abs((int)props.stretch - (int)stretch) * 1000
++            + abs((int)props.weight - (int)weight);
++}
++
+ static HRESULT WINAPI dwritefontset_GetMatchingFonts_(IDWriteFontSet3 *iface, WCHAR const *family, DWRITE_FONT_WEIGHT weight,
+         DWRITE_FONT_STRETCH stretch,  DWRITE_FONT_STYLE style, IDWriteFontSet **fontset)
+ {
+-    FIXME("%p, %s, %d, %d, %d, %p.\n", iface, debugstr_w(family), weight, stretch, style, fontset);
++    struct dwrite_fontset *set = impl_from_IDWriteFontSet3(iface);
++    DWRITE_FONT_PROPERTY property = { DWRITE_FONT_PROPERTY_ID_WIN32_FAMILY_NAME, family, NULL };
++    struct dwrite_fontset_entry **entries = NULL;
++    struct fontset_match *matches;
++    unsigned int i, count = 0;
++    struct dwrite_fontset *object;
+ 
+-    return E_NOTIMPL;
++    TRACE("%p, %s, %d, %d, %d, %p.\n", iface, debugstr_w(family), weight, stretch, style, fontset);
++
++    if (!family || !fontset)
++        return E_INVALIDARG;
++    *fontset = NULL;
++
++    if (!(object = calloc(1, sizeof(*object))))
++        return E_OUTOFMEMORY;
++
++    if (!(matches = calloc(set->count ? set->count : 1, sizeof(*matches))))
++    {
++        free(object);
++        return E_OUTOFMEMORY;
++    }
++
++    for (i = 0; i < set->count; ++i)
++    {
++        if (!fontset_entry_is_matching(set->entries[i], &property, 1))
++            continue;
++        matches[count].entry = set->entries[i];
++        matches[count].distance = fontset_entry_match_distance(set->entries[i], weight, stretch, style);
++        ++count;
++    }
++
++    if (count)
++    {
++        qsort(matches, count, sizeof(*matches), fontset_match_compare);
++        if (!(entries = calloc(count, sizeof(*entries))))
++        {
++            free(matches);
++            free(object);
++            return E_OUTOFMEMORY;
++        }
++        for (i = 0; i < count; ++i)
++            entries[i] = addref_fontset_entry(matches[i].entry);
++    }
++    free(matches);
++
++    init_fontset(object, set->factory, entries, count, FALSE);
++    *fontset = (IDWriteFontSet *)&object->IDWriteFontSet3_iface;
++
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI dwritefontset_GetMatchingFonts(IDWriteFontSet3 *iface, DWRITE_FONT_PROPERTY const *props, UINT32 count,
