@@ -10,7 +10,7 @@ Download the DMG from Releases and drag the app to Applications. It isn't notari
 
 The first start takes a few minutes because it downloads its dependencies. After that it opens straight into the launcher. While you play it sits in the menu bar, which is where the preferences and logs are.
 
-You need an Apple Silicon Mac on macOS 14 or newer. If Rosetta isn't installed, the app asks for it.
+You need an Apple Silicon Mac on macOS 15.4 or newer. If Rosetta isn't installed, the app asks for it.
 
 ## Update
 

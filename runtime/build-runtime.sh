@@ -78,7 +78,7 @@ x87="$work/rosettax87-src"
 git -C "$x87" fetch -q origin "$ROSETTAX87_COMMIT"
 git -C "$x87" checkout -q -f "$ROSETTAX87_COMMIT"
 git -C "$x87" clean -qfdx
-(cd "$x87" && cmake -B build && cmake --build build --target runtime_loader libRuntimeRosettax87 --parallel) > "$work/rosettax87.log" 2>&1
+(cd "$x87" && cmake -B build -DCMAKE_OSX_DEPLOYMENT_TARGET=15.4 && cmake --build build --target runtime_loader libRuntimeRosettax87 --parallel) > "$work/rosettax87.log" 2>&1
 mkdir -p "$out/x87"
 cp "$x87/build/bin/runtime_loader" "$out/x87/rosettax87"
 cp "$x87/build/bin/libRuntimeRosettax87" "$out/x87/"

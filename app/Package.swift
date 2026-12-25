@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "ArcheAgeClassic",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS("15.4")],
     products: [.executable(name: "ArcheAgeClassic", targets: ["ArcheAgeClassic"])],
     targets: [
         .target(name: "AACCore"),
