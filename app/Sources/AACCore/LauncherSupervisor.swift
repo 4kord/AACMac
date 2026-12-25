@@ -34,6 +34,7 @@ public final class LauncherSupervisor {
     public static let gamePattern = "bin32/archeage.exe"
 
     let probe: ProcessProbe
+    let usesWebView2: () -> Bool
     let start: () throws -> Void
     let stop: () async -> Void
     let sleep: (Double) async -> Void
@@ -41,12 +42,14 @@ public final class LauncherSupervisor {
     let settle: Double
 
     public init(probe: ProcessProbe,
+                usesWebView2: @escaping () -> Bool,
                 start: @escaping () throws -> Void,
                 stop: @escaping () async -> Void,
                 sleep: @escaping (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) },
                 maxRestarts: Int = 2,
                 settle: Double = 25) {
         self.probe = probe
+        self.usesWebView2 = usesWebView2
         self.start = start
         self.stop = stop
         self.sleep = sleep
@@ -64,7 +67,9 @@ public final class LauncherSupervisor {
         for _ in 0..<attempts {
             try start()
             await sleep(settle)
-            if probe.count(Self.webViewPattern) > 0 { return .started }
+            // asked after the wait, the launcher may have updated itself by then
+            let ui = usesWebView2() ? Self.webViewPattern : Self.launcherPattern
+            if probe.count(ui) > 0 { return .started }
             await stop()
         }
         return .failed(attempts: attempts)
