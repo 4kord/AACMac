@@ -73,10 +73,15 @@ cp "$m/native/i386-windows/d3d9.dll" "$out/mtld3d/native/i386-windows/"
 cp -R "$m/prefix-markers/syswow64" "$m/prefix-markers/system32" "$out/mtld3d/prefix-markers/"
 
 echo "==> rosettax87"
-fetch "$ROSETTAX87_URL" "$ROSETTAX87_SHA256" "$work/cache/rosettax87.tar.gz"
+x87="$work/rosettax87-src"
+[[ -d "$x87/.git" ]] || git clone -q "$ROSETTAX87_REPO" "$x87"
+git -C "$x87" fetch -q origin "$ROSETTAX87_COMMIT"
+git -C "$x87" checkout -q -f "$ROSETTAX87_COMMIT"
+git -C "$x87" clean -qfdx
+(cd "$x87" && cmake -B build && cmake --build build --target runtime_loader libRuntimeRosettax87 --parallel) > "$work/rosettax87.log" 2>&1
 mkdir -p "$out/x87"
-tar -xzf "$work/cache/rosettax87.tar.gz" -C "$out/x87" ./runtime_loader ./libRuntimeRosettax87
-mv "$out/x87/runtime_loader" "$out/x87/rosettax87"
+cp "$x87/build/bin/runtime_loader" "$out/x87/rosettax87"
+cp "$x87/build/bin/libRuntimeRosettax87" "$out/x87/"
 
 echo "==> Twemoji Mozilla"
 fetch "$TWEMOJI_URL" "$TWEMOJI_SHA256" "$work/cache/TwemojiMozilla.ttf"
@@ -87,6 +92,7 @@ echo "==> Licenses, sources, revision"
 mkdir -p "$out/LICENSES"
 cp "$src/COPYING.LIB" "$out/LICENSES/Wine-LGPL-2.1.txt"
 cp "$m/LICENSE" "$out/LICENSES/MTLd3D-zlib.txt"
+cp "$x87/LICENSE" "$out/LICENSES/rosettax87-MIT.txt"
 cp "$work/cache/Twemoji-LICENSE.md" "$out/LICENSES/TwemojiMozilla-Apache-2.0-CC-BY-4.0.md"
 cp "$here/SOURCES.md" "$out/SOURCES.md"
 cp "$here"/patches/*.patch "$out/LICENSES/"
