@@ -42,6 +42,12 @@ public struct Wine {
         _ = try? await runner.run(paths.wineserver, ["-k"], env: env, cwd: nil)
     }
 
+    // the installer still ships a WebView2 launcher, which then updates itself to one that draws its own window
+    public var launcherUsesWebView2: Bool {
+        guard let exe = try? Data(contentsOf: paths.launcherExe, options: .mappedIfSafe) else { return false }
+        return exe.range(of: Data("WebView2".utf8)) != nil
+    }
+
     // the launcher installs the game into its working directory
     public func startLauncher(log: URL?) throws -> Process {
         try runner.spawn(paths.wine, [paths.launcherExe.lastPathComponent], env: env, cwd: paths.gameDir, log: log)

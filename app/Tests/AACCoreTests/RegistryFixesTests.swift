@@ -8,7 +8,8 @@ final class RegistryFixesTests: XCTestCase {
         XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\msedgewebview2.exe]\n\"Version\"=\"win7\""))
         XCTAssertTrue(r.contains("\"directmanipulation\"=\"\""))
         XCTAssertTrue(r.contains("\"dxwebsetup.exe\"=\"\""))
-        XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\DllOverrides]\n\"dwmapi\"=\"native,builtin\""))
+        XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\DllOverrides]\n\"dwmapi\"=\"native,builtin\"\n\"directmanipulation\"=\"builtin\""))
+        XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\Direct3D]\n\"renderer\"=\"vulkan\""))
         XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\addon_manager.exe\\DllOverrides]\n\"dwmapi\"=\"builtin\""))
         XCTAssertTrue(r.contains("SCHANNEL\\Protocols\\TLS 1.3\\Client]\n\"Enabled\"=dword:00000000\n\"DisabledByDefault\"=dword:00000001"))
         for dll in ["d3dx9_42", "d3dx9_43", "d3dcompiler_42", "d3dcompiler_43"] {
@@ -41,6 +42,6 @@ final class RegistryFixesTests: XCTestCase {
         let applied = "[Software\\\\ArcheAgeClassicMac] 1790000000\n\"FixesVersion\"=dword:0000000\(RegistryFixes.version)\n"
         XCTAssertTrue(RegistryFixes.isApplied(userReg: applied))
         XCTAssertFalse(RegistryFixes.isApplied(userReg: "[Software\\\\Wine]\n"))
-        XCTAssertFalse(RegistryFixes.isApplied(userReg: "[Software\\\\ArcheAgeClassicMac] 1\n\"FixesVersion\"=dword:00000000\n"))
+        XCTAssertFalse(RegistryFixes.isApplied(userReg: "[Software\\\\ArcheAgeClassicMac] 1\n\"FixesVersion\"=dword:00000004\n"))
     }
 }

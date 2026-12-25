@@ -100,6 +100,7 @@ final class AppModel: ObservableObject {
         let wine = Wine(paths: paths, options: preferences.options, runner: ProcessRunner())
         let log = paths.logs.appendingPathComponent("wine.log")
         let supervisor = LauncherSupervisor(probe: probe,
+                                            usesWebView2: { wine.launcherUsesWebView2 },
                                             start: { _ = try wine.startLauncher(log: log) },
                                             stop: { await wine.killServer() })
         let outcome = try await supervisor.launch()

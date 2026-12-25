@@ -11,7 +11,6 @@
 typedef LONG NTSTATUS;
 typedef NTSTATUS (NTAPI *NtAllocateVirtualMemory_t)(HANDLE, PVOID *, ULONG_PTR, PSIZE_T, ULONG, ULONG);
 
-static HMODULE real_dwmapi, self;
 static FILE *logf;
 
 static void logmsg(const char *fmt, ...)
@@ -26,37 +25,6 @@ static void logmsg(const char *fmt, ...)
     va_end(ap);
     fputc('\n', logf);
     fflush(logf);
-}
-
-static FARPROC real(const char *name)
-{
-    if (!real_dwmapi) {
-        char path[MAX_PATH];
-        GetSystemDirectoryA(path, MAX_PATH);
-        strcat(path, "\\dwmapi.dll");
-        real_dwmapi = LoadLibraryA(path);
-        if (real_dwmapi == self) real_dwmapi = NULL;
-        logmsg("real dwmapi: %p", real_dwmapi);
-    }
-    return real_dwmapi ? GetProcAddress(real_dwmapi, name) : NULL;
-}
-
-HRESULT WINAPI DwmGetWindowAttribute(HWND h, DWORD a, PVOID p, DWORD n)
-{
-    HRESULT (WINAPI *f)(HWND, DWORD, PVOID, DWORD) = (void *)real("DwmGetWindowAttribute");
-    return f ? f(h, a, p, n) : E_NOTIMPL;
-}
-
-HRESULT WINAPI DwmSetWindowAttribute(HWND h, DWORD a, LPCVOID p, DWORD n)
-{
-    HRESULT (WINAPI *f)(HWND, DWORD, LPCVOID, DWORD) = (void *)real("DwmSetWindowAttribute");
-    return f ? f(h, a, p, n) : E_NOTIMPL;
-}
-
-HRESULT WINAPI DwmEnableBlurBehindWindow(HWND h, const void *b)
-{
-    HRESULT (WINAPI *f)(HWND, const void *) = (void *)real("DwmEnableBlurBehindWindow");
-    return f ? f(h, b) : E_NOTIMPL;
 }
 
 static BOOL rd(HANDLE p, ULONG_PTR addr, void *buf, SIZE_T n)
@@ -226,7 +194,6 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved)
     if (reason == DLL_PROCESS_ATTACH) {
         char path[MAX_PATH], *slash;
         HMODULE exe = GetModuleHandleA(NULL);
-        self = inst;
         DisableThreadLibraryCalls(inst);
         GetModuleFileNameA(exe, path, MAX_PATH);
         if (!strstr(path, "ArcheAge Classic Launcher")) return TRUE;

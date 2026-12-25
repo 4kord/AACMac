@@ -46,7 +46,7 @@ grep -q 'SONAME_LIBFREETYPE "libfreetype.6.dylib"' "$bld/include/config.h"
 grep -q 'SONAME_LIBVULKAN "libvulkan.1.dylib"' "$bld/include/config.h"
 
 echo "==> Build patched modules"
-targets="dlls/win32u/win32u.so dlls/winemac.drv/winemac.so server/wineserver dlls/ole32/x86_64-windows/ole32.dll dlls/ole32/i386-windows/ole32.dll dlls/kernelbase/x86_64-windows/kernelbase.dll dlls/kernelbase/i386-windows/kernelbase.dll dlls/dwrite/x86_64-windows/dwrite.dll dlls/dwrite/i386-windows/dwrite.dll dlls/d3d9/i386-windows/d3d9.dll"
+targets="dlls/win32u/win32u.so dlls/winemac.drv/winemac.so server/wineserver dlls/ole32/x86_64-windows/ole32.dll dlls/ole32/i386-windows/ole32.dll dlls/kernelbase/x86_64-windows/kernelbase.dll dlls/kernelbase/i386-windows/kernelbase.dll dlls/dwrite/x86_64-windows/dwrite.dll dlls/dwrite/i386-windows/dwrite.dll dlls/directmanipulation/x86_64-windows/directmanipulation.dll dlls/directmanipulation/i386-windows/directmanipulation.dll dlls/d3d9/i386-windows/d3d9.dll"
 (cd "$bld" && arch -x86_64 /bin/zsh -c "PATH=$(brew --prefix bison)/bin:\$PATH make -j$(sysctl -n hw.ncpu) $targets") > "$work/make.log" 2>&1
 cp "$bld/dlls/win32u/win32u.so" "$out/lib/wine/x86_64-unix/win32u.so"
 cp "$bld/dlls/winemac.drv/winemac.so" "$out/lib/wine/x86_64-unix/winemac.so"
@@ -57,6 +57,8 @@ cp "$bld/dlls/kernelbase/x86_64-windows/kernelbase.dll" "$out/lib/wine/x86_64-wi
 cp "$bld/dlls/kernelbase/i386-windows/kernelbase.dll" "$out/lib/wine/i386-windows/kernelbase.dll"
 cp "$bld/dlls/dwrite/x86_64-windows/dwrite.dll" "$out/lib/wine/x86_64-windows/dwrite.dll"
 cp "$bld/dlls/dwrite/i386-windows/dwrite.dll" "$out/lib/wine/i386-windows/dwrite.dll"
+cp "$bld/dlls/directmanipulation/x86_64-windows/directmanipulation.dll" "$out/lib/wine/x86_64-windows/directmanipulation.dll"
+cp "$bld/dlls/directmanipulation/i386-windows/directmanipulation.dll" "$out/lib/wine/i386-windows/directmanipulation.dll"
 cp "$bld/dlls/d3d9/i386-windows/d3d9.dll" "$out/lib/wine/i386-windows/d3d9.dll"   # stock wined3d d3d9 (fallback renderer)
 
 echo "==> MTLd3D v0.11.0"
@@ -71,10 +73,15 @@ cp "$m/native/i386-windows/d3d9.dll" "$out/mtld3d/native/i386-windows/"
 cp -R "$m/prefix-markers/syswow64" "$m/prefix-markers/system32" "$out/mtld3d/prefix-markers/"
 
 echo "==> rosettax87"
-fetch "$ROSETTAX87_URL" "$ROSETTAX87_SHA256" "$work/cache/rosettax87.tar.gz"
+x87="$work/rosettax87-src"
+[[ -d "$x87/.git" ]] || git clone -q "$ROSETTAX87_REPO" "$x87"
+git -C "$x87" fetch -q origin "$ROSETTAX87_COMMIT"
+git -C "$x87" checkout -q -f "$ROSETTAX87_COMMIT"
+git -C "$x87" clean -qfdx
+(cd "$x87" && cmake -B build -DCMAKE_OSX_DEPLOYMENT_TARGET=15.4 && cmake --build build --target runtime_loader libRuntimeRosettax87 --parallel) > "$work/rosettax87.log" 2>&1
 mkdir -p "$out/x87"
-tar -xzf "$work/cache/rosettax87.tar.gz" -C "$out/x87" ./runtime_loader ./libRuntimeRosettax87
-mv "$out/x87/runtime_loader" "$out/x87/rosettax87"
+cp "$x87/build/bin/runtime_loader" "$out/x87/rosettax87"
+cp "$x87/build/bin/libRuntimeRosettax87" "$out/x87/"
 
 echo "==> Twemoji Mozilla"
 fetch "$TWEMOJI_URL" "$TWEMOJI_SHA256" "$work/cache/TwemojiMozilla.ttf"
@@ -85,6 +92,7 @@ echo "==> Licenses, sources, revision"
 mkdir -p "$out/LICENSES"
 cp "$src/COPYING.LIB" "$out/LICENSES/Wine-LGPL-2.1.txt"
 cp "$m/LICENSE" "$out/LICENSES/MTLd3D-zlib.txt"
+cp "$x87/LICENSE" "$out/LICENSES/rosettax87-MIT.txt"
 cp "$work/cache/Twemoji-LICENSE.md" "$out/LICENSES/TwemojiMozilla-Apache-2.0-CC-BY-4.0.md"
 cp "$here/SOURCES.md" "$out/SOURCES.md"
 cp "$here"/patches/*.patch "$out/LICENSES/"
