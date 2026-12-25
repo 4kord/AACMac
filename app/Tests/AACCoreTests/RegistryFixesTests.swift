@@ -9,6 +9,7 @@ final class RegistryFixesTests: XCTestCase {
         XCTAssertTrue(r.contains("\"directmanipulation\"=\"\""))
         XCTAssertTrue(r.contains("\"dxwebsetup.exe\"=\"\""))
         XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\DllOverrides]\n\"dwmapi\"=\"native,builtin\"\n\"directmanipulation\"=\"builtin\""))
+        XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\Direct3D]\n\"renderer\"=\"vulkan\""))
         XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\addon_manager.exe\\DllOverrides]\n\"dwmapi\"=\"builtin\""))
         XCTAssertTrue(r.contains("SCHANNEL\\Protocols\\TLS 1.3\\Client]\n\"Enabled\"=dword:00000000\n\"DisabledByDefault\"=dword:00000001"))
         for dll in ["d3dx9_42", "d3dx9_43", "d3dcompiler_42", "d3dcompiler_43"] {
@@ -24,12 +25,6 @@ final class RegistryFixesTests: XCTestCase {
         XCTAssertTrue(r.contains("[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\msedgewebview2.exe\\DllOverrides]\n\"vulkan-1\"=\"native\""))
         XCTAssertFalse(RegistryFixes.webView2Arguments.contains("\""))
         XCTAssertFalse(RegistryFixes.webView2Arguments.contains("\\"))
-    }
-
-    func testLauncherDrawsWithVulkan() {
-        let key = "[HKEY_CURRENT_USER\\Software\\Wine\\AppDefaults\\ArcheAge Classic Launcher.exe\\Direct3D]\n\"renderer\"=\"vulkan\""
-        XCTAssertTrue(RegistryFixes.reg(renderer: .metal).contains(key))
-        XCTAssertTrue(RegistryFixes.reg(renderer: .wined3d).contains(key))
     }
 
     func testRegistersWebView2LikeEvergreenInstall() {

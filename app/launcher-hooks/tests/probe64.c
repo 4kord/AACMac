@@ -16,7 +16,6 @@ static int forwards_dwmapi(HMODULE proxy)
         printf("not forwarded: %s\n", name);
         ok = 0;
     }
-    printf("%lu dwmapi exports checked\n", ed->NumberOfNames);
     return ok;
 }
 
